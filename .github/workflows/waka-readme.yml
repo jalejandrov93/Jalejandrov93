@@ -22,7 +22,7 @@ jobs:
           SHOW_TITLE: true
           BLOCKS: "░▒▓█"
           CODE_LANG: text
-          TIME_RANGE: last_30_days
+          TIME_RANGE: last_7_days
           LANG_COUNT: 8
           SHOW_TIME: true
           SHOW_TOTAL: true

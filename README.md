@@ -75,7 +75,7 @@ flowchart LR
 <img alt="Contribution calendar and most used languages" src="assets/metrics.svg" width="100%">
 
 <details>
-<summary><b>Coding time in the last 30 days</b></summary>
+<summary><b>Coding time this week</b></summary>
 
 <!--START_SECTION:waka-->
 <!--END_SECTION:waka-->
