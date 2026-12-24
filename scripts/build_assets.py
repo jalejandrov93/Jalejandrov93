@@ -25,25 +25,26 @@ THEMES = {
 }
 
 class Type:
-    def __init__(s, w):
-        f = TTFont(HERE / "fonts/Overpass-latin.woff2"); f.flavor = None
+    def __init__(s, file, w, tracking=0):
+        f = TTFont(HERE / "fonts" / file); f.flavor = None
         instantiateVariableFont(f, {"wght": w}, inplace=True)
         b = io.BytesIO(); f.save(b); s.f = TTFont(io.BytesIO(b.getvalue()))
         s.gs, s.order, s.upem = s.f.getGlyphSet(), s.f.getGlyphOrder(), s.f["head"].unitsPerEm
+        s.track = tracking * s.upem
         s.h = hb.Font(hb.Face(b.getvalue()))
     def path(s, text, size, x, y, anchor="start"):
         buf = hb.Buffer(); buf.add_str(text); buf.guess_segment_properties(); hb.shape(s.h, buf, {"kern": True})
-        k = size / s.upem; w = sum(p.x_advance for p in buf.glyph_positions) * k
+        k = size / s.upem; w = sum(p.x_advance + s.track for p in buf.glyph_positions) * k
         x -= {"start": 0, "middle": w / 2, "end": w}[anchor]
         pen = SVGPathPen(s.gs, ntos=lambda v: f"{v:.1f}".rstrip("0").rstrip(".")); c = 0
         for i, p in zip(buf.glyph_infos, buf.glyph_positions):
             assert i.codepoint, f"missing glyph in {text!r}"
             s.gs[s.order[i.codepoint]].draw(TransformPen(pen, (k, 0, 0, -k, x + (c + p.x_offset) * k, y)))
-            c += p.x_advance
+            c += p.x_advance + s.track
         return pen.getCommands()
     def width(s, text, size):
         buf = hb.Buffer(); buf.add_str(text); buf.guess_segment_properties(); hb.shape(s.h, buf, {"kern": True})
-        return sum(p.x_advance for p in buf.glyph_positions) * size / s.upem
+        return sum(p.x_advance + s.track for p in buf.glyph_positions) * size / s.upem
     def wrap(s, text, size, width, balance=True):
         lines = [""]
         for word in text.split():
@@ -61,7 +62,9 @@ class Type:
             if c != " ": out.append(f'<path class="r" style="animation-delay:{start + i * .035:.3f}s" fill="{fill}" d="{s.path(c, size, x + s.width(text[:i + 1], size) - s.width(c, size), y)}"/>')
         return "".join(out)
 RISE = "@keyframes rise{from{transform:translateY(46px);opacity:0}}.r{animation:rise .6s cubic-bezier(.23,1,.32,1) backwards}"
-HEAVY, REG, SEMI = Type(800), Type(400), Type(600)
+# Names use Bricolage Grotesque; everything else uses Geist.
+HEAVY = Type("BricolageGrotesque-latin.woff2", 800, -.02)
+REG, SEMI = (Type("Geist-latin.woff2", w) for w in (400, 600))
 
 # box: x, y, w, h of the whole mark. key: x, y, size of the lime square.
 MARKS = {
@@ -231,7 +234,7 @@ def platform(theme, narrow):
             for path, xa, xb in row(y0, y1, cuts):
                 name, desc, stack = SENA[i]; i += 1; x = xa + 28; shapes.append(path)
                 if cuts:
-                    b = lines(REG, REG.wrap(desc, 23.5, xb - xa - 56 - (d if xb < X1 else 0)), 23.5, x, y0 + 92, 30, "b")
+                    b = lines(REG, REG.wrap(desc, 23.5, xb - xa - 56 - (d if xb < X1 else k)), 23.5, x, y0 + 92, 30, "b")
                     texts.append((HEAVY.path(name, 35, x, y0 + 54), b, SEMI.path(stack, 20.5, x, y1 - 22))); keys.append((xb - 22 - k / 2, y0 + 16 + k / 2))
                 else:
                     texts.append((HEAVY.path(name, 35, x, y0 + 50), lines(REG, [desc], 23.5, x, y0 + 86, 30, "b"), SEMI.path(stack, 20.5, xb - 110, y0 + 50, "end"))); keys.append((xb - 26 - k / 2, (y0 + y1) / 2))
