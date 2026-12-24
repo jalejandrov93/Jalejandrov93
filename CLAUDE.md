@@ -33,7 +33,7 @@ Decide it before drawing anything. If the brief does not say who owns the app, a
 - **Key** is that square with two ink eyes. No mouth. Arms and legs take the colour of the pieces and disappear when it sits in the logo. It appears where something waits, is empty, is missing or has finished. Never next to an error that costs the user data, and never as decoration.
 - **Colour:** lime `#A3E635`, ink `#10130E`, night ground `#0E110C`, paper `#F1F3EE`, sage `#DDE3D5`. Lime is a fill with ink on top. On a light ground it is never text or a thin line (1.3:1). On a lime ground the key turns white.
 - **Main button:** ink by day, lime at night. One per view.
-- **Type:** Overpass 800 for the name of a thing, Geist for everything else. Nothing under 13px.
+- **Type:** Bricolage Grotesque 800 for the name of a thing, from 22px up, Geist for everything else. Nothing under 13px.
 - **Shape:** radii 4, 8 and 12. Shadows only under overlays. No gradients, glass, pills, accent bars on cards or emoji as icons.
 - **Credit:** `by` + logo, a link to https://codedbyjav.cc/ with an accessible name in the language of the app, 44px high, in the secondary text colour. The square turns lime on hover and focus.
 
